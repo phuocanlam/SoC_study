@@ -418,7 +418,7 @@ Single Bit Manipulation in C
 For example: `(data &= ~(1UL << n))` when `bit_clear(0000_0001, 5)`  
 data = `0000_0001`, shift left to 5 = `0010_0000`, `~0010_0000` = `1101_1111`
 
-## 11. Unpacking and Packing
+### 10.5.2. Unpacking and Packing
 
 <img src="./images/unpacking.png" />
 
@@ -737,3 +737,32 @@ endmodule
 - bit  [23]: used to distinguish the two subsystems and generate the chipselect signals.
 - bits [22:2]: used to identify an I/O register or a memory location in the MMIO and video subsystems. They form the 21-bit FPro address.
 - bits [1:0]: not used because FPro system uses “word address.”
+
+
+## 1. MicroBlaze MCS I/O bus  
+MicroBlaze MCS can be instantiated with Vivado’s IP catalog utility.
+- Set the memory size to 128 KB. This helps run larger programs.  
+- Enable the I/O bus port of the I/O module. The bus port will be used to bridge the FPro bus.  
+- De-select all other I/O peripherals. The I/O modules will be constructed from scratch in the MMIO subsystem. It is a good learning exercise and can maintain the portability.  
+
+MCS does not support the AXI interface. It uses a simple I/O bus port, which is the access port of 
+the I/O module, to communicate with external components. A 30-bit byte address space, from 0xc0000000 to 0xffffffff, is allocated for this purpose.  
+
+The MCS I/O bus is a synchronous bus. In addition to the system clock and reset, it contains the following signals: 
+- `IO_Address` (master to slave): It is a 32-bit address signal.
+- `IO_Read_Data` (slave to master): It is a 32-bit signal carrying the read data.
+- `IO_Write_Data` (master to slave). It is a 32-bit signal carrying the write data.
+- `IO_Addr_Strobe` (master to slave). It is a 1-bit control signal to indicate whether IO_Address is valid.
+- `IO_Read_Strobe` (master to slave). It is a 1-bit control signal associated with a read operation.
+- `IO_Write_Strobe` (master to slave). It is a 1-bit control signal to initiate a write operation.
+- `IO_Byte_Enable` (master to slave). It is a 4-bit control signal to indicate which bytes of IO_Write_Data are used in the write operation.
+- `IO_Ready` (slave to master). It is a 1-bit status signal from the slave to indicate whether the designated transaction is completed. 
+- 
+## 2. Bridge  
+## 3. FPro bus  
+## 4. MMIO Sub-system  
+### 4.1. Timer Core  
+### 4.2. UART Core  
+### 4.3. GPI Core  
+### 4.4. GPO Core  
+##  

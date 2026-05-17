@@ -1,27 +1,30 @@
-// baud rate generater (divisor) 
-// divided by (dvsr+1)
-// Listing 12.1
-module baud_gen
-   (
-    input  logic clk, reset,
-    input  logic [10:0] dvsr,
-    output logic tick
-   );
+module baud_gen (
+    input  logic        clk_i,
+    input  logic        rstn_i,
+    input  logic [10:0] dvsr_i,
+    output logic        tick_o
+);
+    logic [10:0]   current_state_reg;
+    logic [10:0]   next_state_reg;
+    
+    always_ff @(posedge clk_i or negedge rstn_i) begin
+        if (!rstn_i) begin
+            current_state_reg <= 0;
+        end else begin
+            current_state_reg <= next_state_reg;
+        end
+    end
 
-   // declaration
-   logic [10:0] r_reg;
-   logic [10:0] r_next;
+    // next_state logic
+    always_comb begin
+        if (current_state_reg == dvsr_i) begin
+            next_state_reg = 0;
+        end else begin
+            next_state_reg = current_state_reg + 1;
+        end
+    end
 
-   // body
-   // register
-   always_ff @(posedge clk, posedge reset)
-      if (reset)
-         r_reg <= 0;
-      else
-         r_reg <= r_next;
+    // output
+    assign tick_o = (current_state_reg == dvsr_i);
 
-   // next-state logic
-   assign r_next = (r_reg==dvsr) ? 0 : r_reg + 1;
-   // output logic
-   assign tick = (r_reg==1);
 endmodule
